@@ -1,0 +1,1 @@
+// MyInquiries page
