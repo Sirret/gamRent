@@ -1,9 +1,11 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const connectDB = require('./config/db');
 
 dotenv.config();
+
+const connectDB = require('./config/db');
+const cloudinary = require('./config/cloudinary');
 
 // warn about settings missing from .env
 const required = ['MONGO_URI', 'JWT_SECRET', 'CLIENT_URL', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
@@ -21,6 +23,12 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
+
+// check cloudinary on start, the server still runs if it fails
+cloudinary.api
+  .ping()
+  .then(() => console.log('Cloudinary connected'))
+  .catch((error) => console.log('Cannot connect to Cloudinary:', error.message || error.error.message));
 
 connectDB()
   .then(() => {
