@@ -1,1 +1,127 @@
 @import "tailwindcss";
+
+/*
+  GamRent master stylesheet.
+  Every colour, font, text size, radius, shadow and named size lives here.
+  Components only use these names, so a change here updates the whole site.
+  Spacing uses Tailwind steps 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24 only.
+*/
+
+@theme {
+  /* colour */
+  --color-paper: #F7F2EA;        /* page background */
+  --color-surface: #FFFDF9;      /* cards, panels, navbar */
+  --color-field: #FFFFFF;        /* input background */
+  --color-sand: #EFE6D8;         /* soft blocks: area panel, chips, avatars */
+  --color-sand-2: #F3EADC;       /* selected rows, success alert */
+  --color-line: #E3D8C6;         /* dividers */
+  --color-line-strong: #DCCFBB;  /* input and card borders */
+  --color-ink: #2B211B;          /* text, dark band, selected pills */
+  --color-muted: #5E5047;        /* secondary text */
+  --color-faint: #8F8178;        /* disabled text only */
+  --color-clay: #A84A14;         /* the one accent: primary buttons, prices, links */
+  --color-clay-dark: #8E3D0F;    /* hover of clay */
+  --color-danger: #9B2C1F;       /* errors only */
+  --color-danger-bg: #FBE9E4;
+  --color-water: #C9D3CF;        /* map sea */
+  --color-land: #EDE4D4;         /* map land */
+
+  /* fonts */
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+
+  /* text sizes */
+  --text-xs: 0.8125rem;  --text-xs--line-height: 1.4;   /* eyebrow labels, counters */
+  --text-sm: 0.875rem;   --text-sm--line-height: 1.45;  /* field labels, helper text */
+  --text-base: 1rem;     --text-base--line-height: 1.5; /* body, inputs, buttons */
+  --text-md: 1.125rem;   --text-md--line-height: 1.4;   /* card title, price */
+  --text-lg: 1.375rem;   --text-lg--line-height: 1.3;   /* panel heading */
+  --text-xl: 1.75rem;    --text-xl--line-height: 1.15;  /* page title (phone) */
+  --text-2xl: 2.25rem;   --text-2xl--line-height: 1.1;  /* page title (laptop) */
+  --text-3xl: 3.5rem;    --text-3xl--line-height: 1.02; /* home hero (laptop) */
+
+  --tracking-eyebrow: 0.08em;
+
+  /* corners */
+  --radius-sm: 8px;   /* inputs, thumbnails */
+  --radius-md: 12px;  /* buttons, photos, alerts */
+  --radius-lg: 16px;  /* panels, forms, maps */
+
+  /* shadows, only for floating things */
+  --shadow-float: 0 8px 24px rgb(43 33 27 / 0.18);
+  --shadow-pin: 0 2px 6px rgb(43 33 27 / 0.25);
+
+  /* max widths: max-w-page, max-w-form ... */
+  --container-page: 1200px;        /* site content */
+  --container-form: 720px;         /* listing form */
+  --container-auth: 440px;         /* login and register card */
+  --container-dialog: 420px;       /* confirm dialog */
+  --container-reading: 68ch;       /* long descriptions */
+  --container-hero-title: 14ch;    /* home hero heading */
+
+  /* named sizes: w-map-list, h-minimap, min-h-touch ... */
+  --spacing-touch: 44px;           /* smallest tap target */
+  --spacing-button-lg: 52px;       /* main form submit */
+  --spacing-hero-aside: 320px;     /* home "Browse by area" column */
+  --spacing-detail-aside: 360px;   /* listing detail side panel */
+  --spacing-map-list: 400px;       /* map page side list */
+  --spacing-map-card: 300px;       /* selected place card on the map */
+  --spacing-map-card-photo: 120px; /* map card photo height (laptop) */
+  --spacing-map-card-thumb: 96px;  /* map card photo (phone) */
+  --spacing-minimap: 200px;        /* detail page map (phone) */
+  --spacing-minimap-lg: 280px;     /* detail page map (laptop) */
+  --spacing-gallery-row: 210px;    /* detail gallery row (laptop) */
+  --spacing-gallery-phone: 290px;  /* detail photo (phone) */
+  --spacing-thumb-w: 64px;         /* map list thumbnail */
+  --spacing-thumb-h: 52px;
+}
+
+/* thicker border for inputs, buttons and pills */
+@utility border-thick {
+  border-width: 1.5px;
+}
+
+/* centred content column with page side padding */
+@utility page-container {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: --spacing(5);
+  @variant md {
+    padding-inline: --spacing(8);
+  }
+}
+
+/* small uppercase label, e.g. area names on cards */
+@utility eyebrow {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--color-muted);
+}
+
+/* two-column layouts */
+@utility grid-cols-hero {
+  grid-template-columns: 1fr var(--spacing-hero-aside);
+}
+
+@utility grid-cols-detail {
+  grid-template-columns: 1fr var(--spacing-detail-aside);
+}
+
+@utility grid-rows-gallery {
+  grid-template-rows: var(--spacing-gallery-row) var(--spacing-gallery-row);
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-sans text-base antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-clay);
+    outline-offset: 2px;
+  }
+}
