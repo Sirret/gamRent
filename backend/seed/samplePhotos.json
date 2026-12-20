@@ -1,0 +1,52 @@
+[
+  {
+    "name": "apartment-1",
+    "url": "https://res.cloudinary.com/onh8ycfc/image/upload/v1797798592/gamrent/samples/apartment-1.webp",
+    "publicId": "gamrent/samples/apartment-1"
+  },
+  {
+    "name": "apartment-2",
+    "url": "https://res.cloudinary.com/onh8ycfc/image/upload/v1797798593/gamrent/samples/apartment-2.webp",
+    "publicId": "gamrent/samples/apartment-2"
+  },
+  {
+    "name": "apartment-3",
+    "url": "https://res.cloudinary.com/onh8ycfc/image/upload/v1797798594/gamrent/samples/apartment-3.webp",
+    "publicId": "gamrent/samples/apartment-3"
+  },
+  {
+    "name": "apartment-4",
+    "url": "https://res.cloudinary.com/onh8ycfc/image/upload/v1797798595/gamrent/samples/apartment-4.webp",
+    "publicId": "gamrent/samples/apartment-4"
+  },
+  {
+    "name": "apartment-5",
+    "url": "https://res.cloudinary.com/onh8ycfc/image/upload/v1797798596/gamrent/samples/apartment-5.webp",
+    "publicId": "gamrent/samples/apartment-5"
+  },
+  {
+    "name": "apartment-6",
+    "url": "https://res.cloudinary.com/onh8ycfc/image/upload/v1797798596/gamrent/samples/apartment-6.webp",
+    "publicId": "gamrent/samples/apartment-6"
+  },
+  {
+    "name": "apartment-7",
+    "url": "https://res.cloudinary.com/onh8ycfc/image/upload/v1797798598/gamrent/samples/apartment-7.webp",
+    "publicId": "gamrent/samples/apartment-7"
+  },
+  {
+    "name": "bedroom-1",
+    "url": "https://res.cloudinary.com/onh8ycfc/image/upload/v1797798599/gamrent/samples/bedroom-1.jpg",
+    "publicId": "gamrent/samples/bedroom-1"
+  },
+  {
+    "name": "living-room-1",
+    "url": "https://res.cloudinary.com/onh8ycfc/image/upload/v1797798600/gamrent/samples/living-room-1.jpg",
+    "publicId": "gamrent/samples/living-room-1"
+  },
+  {
+    "name": "kitchen-1",
+    "url": "https://res.cloudinary.com/onh8ycfc/image/upload/v1797798601/gamrent/samples/kitchen-1.jpg",
+    "publicId": "gamrent/samples/kitchen-1"
+  }
+]
