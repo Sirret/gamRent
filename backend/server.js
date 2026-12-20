@@ -5,6 +5,13 @@ const connectDB = require('./config/db');
 
 dotenv.config();
 
+// warn about settings missing from .env
+const required = ['MONGO_URI', 'JWT_SECRET', 'CLIENT_URL', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
+const missing = required.filter((name) => !process.env[name]);
+if (missing.length > 0) {
+  console.log('Missing settings in .env:', missing.join(', '));
+}
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -19,4 +26,4 @@ connectDB()
   .then(() => {
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
   })
-  .catch((error) => console.log(error.message));
+  .catch((error) => console.log('Cannot connect to MongoDB:', error.message));
