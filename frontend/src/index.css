@@ -102,6 +102,82 @@
   color: var(--color-muted);
 }
 
+/* headings: hero (home only), page title, section title, panel title */
+@utility heading-hero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  @variant lg {
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+  }
+}
+
+@utility heading-page {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  @variant lg {
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+  }
+}
+
+@utility heading-section {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  @variant lg {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+  }
+}
+
+@utility heading-panel {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+}
+
+/* muted lead line under a page title */
+@utility lead {
+  color: var(--color-muted);
+  @variant lg {
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+  }
+}
+
+/* clay text link */
+@utility text-link {
+  font-weight: 700;
+  color: var(--color-clay);
+  transition: color 150ms ease-out;
+  &:hover {
+    color: var(--color-clay-dark);
+  }
+}
+
+/* rounded sand chip, e.g. area chips and active filters */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: --spacing(2);
+  border-radius: calc(infinity * 1px);
+  background-color: var(--color-sand);
+  padding: --spacing(2) --spacing(3);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 700;
+}
+
 /* colour change on hover and a quick press, used by buttons and pills */
 @utility transition-press {
   transition:
