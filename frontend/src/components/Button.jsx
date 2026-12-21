@@ -8,6 +8,7 @@ const variants = {
   primary: 'bg-clay text-white hover:bg-clay-dark',
   secondary: 'bg-surface text-ink border-thick border-ink hover:bg-sand',
   quiet: 'bg-surface text-ink border-thick border-line-strong hover:border-ink',
+  dark: 'bg-ink text-paper hover:bg-muted',
   onDark: 'bg-paper text-ink',
 }
 
