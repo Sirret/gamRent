@@ -15,6 +15,7 @@ const icons = {
       <line x1="12" y1="8" x2="12.01" y2="8" />
     </>
   ),
+  house: <path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" />,
   menu: (
     <>
       <line x1="3" y1="6" x2="21" y2="6" />
