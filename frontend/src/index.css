@@ -102,6 +102,18 @@
   color: var(--color-muted);
 }
 
+/* colour change on hover and a quick press, used by buttons and pills */
+@utility transition-press {
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out,
+    transform 100ms ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 /* two-column layouts */
 @utility grid-cols-hero {
   grid-template-columns: 1fr var(--spacing-hero-aside);
