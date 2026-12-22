@@ -210,6 +210,19 @@
   grid-template-rows: var(--spacing-gallery-row) var(--spacing-gallery-row);
 }
 
+/* tables on the dashboard and admin pages */
+@layer components {
+  .data-table {
+    @apply w-full text-sm;
+  }
+  .data-table th {
+    @apply eyebrow border-b border-line py-3 pr-4 text-left;
+  }
+  .data-table td {
+    @apply border-b border-line py-3 pr-4 align-middle;
+  }
+}
+
 /*
   maps (leaflet): tiles toned to the palette, zoom buttons in site style.
   not in a layer so they win over leaflet's own css, which loads first.
