@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import Logo from './Logo'
 import Button from './Button'
 import Icon from './Icon'
+import Avatar from './Avatar'
 
 // links each role sees after Listings and Map
 const roleLinks = {
@@ -21,9 +22,6 @@ const roleButton = {
 
 const linkClass = ({ isActive }) =>
   `font-bold transition-press hover:text-clay ${isActive ? 'text-clay underline decoration-2 underline-offset-6' : 'text-ink'}`
-
-const initials = (name) =>
-  name.split(' ').filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join('')
 
 function Navbar() {
   const { user, logout } = useAuth()
@@ -44,11 +42,9 @@ function Navbar() {
 
   const userBlock = user && (
     <div className="flex items-center gap-3">
-      <span aria-hidden="true" className="inline-flex size-8 items-center justify-center rounded-full bg-sand text-sm font-bold">
-        {initials(user.name)}
-      </span>
+      <Avatar name={user.name} />
       <span className="font-bold">{user.name.split(' ')[0]}</span>
-      <button type="button" onClick={handleLogout} className="font-bold text-clay transition-press hover:text-clay-dark">
+      <button type="button" onClick={handleLogout} className="text-link">
         Log out
       </button>
     </div>

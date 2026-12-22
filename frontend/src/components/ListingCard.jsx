@@ -1,16 +1,10 @@
 import { Link } from 'react-router-dom'
 import Icon from './Icon'
-import { formatDalasi, photoUrl } from '../utils/format'
-
-const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
+import { formatDalasi, photoUrl, plural, bedroomsLabel, bathroomsLabel } from '../utils/format'
 
 // "2 bedrooms · 1 bathroom · Furnished"
-const facts = (listing) => {
-  const bedrooms = listing.bedrooms === 0 ? 'Studio' : plural(listing.bedrooms, 'bedroom')
-  const bathrooms = listing.bathrooms === 0 ? 'Shared bathroom' : plural(listing.bathrooms, 'bathroom')
-  const furnished = listing.furnished ? 'Furnished' : 'Unfurnished'
-  return [bedrooms, bathrooms, furnished].join(' · ')
-}
+const facts = (listing) =>
+  [bedroomsLabel(listing.bedrooms), bathroomsLabel(listing.bathrooms), listing.furnished ? 'Furnished' : 'Unfurnished'].join(' · ')
 
 // the whole card is one link to the listing
 function ListingCard({ listing }) {
