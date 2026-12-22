@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Logo from './Logo'
 import Button from './Button'
@@ -26,6 +26,7 @@ const linkClass = ({ isActive }) =>
 function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const onMap = useLocation().pathname === '/map'
   const [menuOpen, setMenuOpen] = useState(false)
 
   const role = user ? user.role : 'guest'
@@ -66,17 +67,20 @@ function Navbar() {
           {userBlock}
         </nav>
 
-        {/* phone */}
-        <button
-          type="button"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-          aria-controls="phone-menu"
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="inline-flex size-touch items-center justify-center rounded-sm md:hidden"
-        >
-          <Icon name={menuOpen ? 'close' : 'menu'} />
-        </button>
+        {/* phone; on the map a "List" link goes back to the listings */}
+        <div className="flex items-center gap-4 md:hidden">
+          {onMap && <Link to="/listings" className="text-link">List</Link>}
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="phone-menu"
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="inline-flex size-touch items-center justify-center rounded-sm"
+          >
+            <Icon name={menuOpen ? 'close' : 'menu'} />
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
