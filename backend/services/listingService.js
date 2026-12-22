@@ -1,6 +1,8 @@
 // listing database logic used by the listing controller
 const mongoose = require('mongoose');
 const Listing = require('../models/Listing');
+const Inquiry = require('../models/Inquiry');
+const deletePhotos = require('../utils/deletePhotos');
 
 // makes an error with a status code for the controller to send
 const makeError = (statusCode, message) => {
@@ -62,4 +64,79 @@ const get = async (id) => {
   return listing;
 };
 
-module.exports = { list, mine, get, findListing, makeError };
+// the fields a landlord is allowed to send
+const fields = ['title', 'description', 'area', 'address', 'pricePerMonth', 'bedrooms', 'bathrooms', 'furnished', 'status'];
+
+// POST /api/listings, photos are already on cloudinary from the upload middleware
+const create = async (body, photos, userId) => {
+  const data = { photos, owner: userId, location: body.location };
+  fields.forEach((field) => {
+    if (body[field] !== undefined) data[field] = body[field];
+  });
+
+  try {
+    return await Listing.create(data);
+  } catch (error) {
+    // the listing was not saved so remove the photos we just uploaded
+    await deletePhotos(photos);
+    throw error;
+  }
+};
+
+// PATCH /api/listings/:id, only the owner can edit
+const update = async (id, body, photos, user) => {
+  let listing;
+  try {
+    listing = await findListing(id);
+    if (listing.owner.toString() !== user._id.toString()) {
+      throw makeError(403, 'You can only edit your own listing');
+    }
+  } catch (error) {
+    await deletePhotos(photos);
+    throw error;
+  }
+
+  fields.forEach((field) => {
+    if (body[field] !== undefined) listing[field] = body[field];
+  });
+  if (body.location) {
+    if (body.location.lat !== undefined) listing.location.lat = body.location.lat;
+    if (body.location.lng !== undefined) listing.location.lng = body.location.lng;
+  }
+
+  // removePhotos is a list of publicIds the landlord wants gone
+  const removeIds = [].concat(body.removePhotos || []);
+  const removed = listing.photos.filter((photo) => removeIds.includes(photo.publicId));
+  const kept = listing.photos.filter((photo) => !removeIds.includes(photo.publicId));
+
+  if (kept.length + photos.length > 6) {
+    await deletePhotos(photos);
+    throw makeError(400, 'Up to 6 photos only');
+  }
+  listing.photos = [...kept, ...photos];
+
+  try {
+    await listing.save();
+  } catch (error) {
+    await deletePhotos(photos);
+    throw error;
+  }
+
+  // only delete the old photos once the listing saved
+  await deletePhotos(removed);
+  return listing;
+};
+
+// DELETE /api/listings/:id, the owner or an admin
+const remove = async (id, user) => {
+  const listing = await findListing(id);
+  if (listing.owner.toString() !== user._id.toString() && user.role !== 'admin') {
+    throw makeError(403, 'You can only delete your own listing');
+  }
+
+  await deletePhotos(listing.photos);
+  await Inquiry.deleteMany({ listing: listing._id });
+  await listing.deleteOne();
+};
+
+module.exports = { list, mine, get, create, update, remove };
