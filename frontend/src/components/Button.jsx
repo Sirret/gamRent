@@ -10,6 +10,7 @@ const variants = {
   quiet: 'bg-surface text-ink border-thick border-line-strong hover:border-ink',
   dark: 'bg-ink text-paper hover:bg-muted',
   onDark: 'bg-paper text-ink',
+  danger: 'bg-danger text-white hover:bg-danger/90',
 }
 
 const sizes = {
