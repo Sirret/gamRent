@@ -28,7 +28,9 @@ const icons = {
       <line x1="15" y1="6" x2="15" y2="21" />
     </>
   ),
-  house:<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" />,
+  'chevron-left': <polyline points="15 18 9 12 15 6" />,
+  'chevron-right': <polyline points="9 18 15 12 9 6" />,
+  house: <path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" />,
   menu: (
     <>
       <line x1="3" y1="6" x2="21" y2="6" />

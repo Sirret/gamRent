@@ -74,6 +74,13 @@
   --spacing-gallery-phone: 290px;  /* detail photo (phone) */
   --spacing-thumb-w: 64px;         /* map list thumbnail */
   --spacing-thumb-h: 52px;
+
+  /* animation: the selected map card fades in */
+  --animate-fade-in: fade-in 150ms ease-out;
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
 }
 
 /* thicker border for inputs, buttons and pills */
@@ -201,6 +208,38 @@
 
 @utility grid-rows-gallery {
   grid-template-rows: var(--spacing-gallery-row) var(--spacing-gallery-row);
+}
+
+/*
+  maps (leaflet): tiles toned to the palette, zoom buttons in site style.
+  not in a layer so they win over leaflet's own css, which loads first.
+*/
+.leaflet-container {
+  font-family: var(--font-sans);
+  background-color: var(--color-water);
+}
+
+.leaflet-container .leaflet-tile-pane {
+  filter: sepia(0.25) saturate(0.7) brightness(1.02);
+}
+
+.leaflet-container .leaflet-bar {
+  border: none;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pin);
+  overflow: hidden;
+}
+
+.leaflet-container .leaflet-bar a {
+  width: var(--spacing-touch);
+  height: var(--spacing-touch);
+  line-height: var(--spacing-touch);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.leaflet-container .leaflet-control-attribution {
+  font-size: var(--text-xs);
 }
 
 @layer base {
