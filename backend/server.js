@@ -7,6 +7,7 @@ dotenv.config();
 const connectDB = require('./config/db');
 const cloudinary = require('./config/cloudinary');
 const authRoutes = require('./routes/authRoutes');
+const listingRoutes = require('./routes/listingRoutes');
 
 // warn about settings missing from .env
 const required = ['MONGO_URI', 'JWT_SECRET', 'CLIENT_URL', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
@@ -26,6 +27,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/listings', listingRoutes);
 
 // check cloudinary on start, the server still runs if it fails
 cloudinary.api
