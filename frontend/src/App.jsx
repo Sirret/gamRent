@@ -5,6 +5,7 @@ import Listings from './pages/Listings'
 import ListingDetail from './pages/ListingDetail'
 import MapPage from './pages/MapPage'
 import Login from './pages/Login'
+import Register from './pages/Register'
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
         <Route path="/listings/:id" element={<ListingDetail />} />
         <Route path="/map" element={<MapPage />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
       </Routes>
     </Layout>
   )

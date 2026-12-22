@@ -247,7 +247,8 @@
     @apply bg-paper text-ink font-sans text-base antialiased;
   }
 
-  :focus-visible {
+  :focus-visible,
+  label:has(> input.sr-only:focus-visible) {
     outline: 3px solid var(--color-clay);
     outline-offset: 2px;
   }
