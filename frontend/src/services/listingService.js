@@ -7,3 +7,8 @@ export const getListings = async (filters = {}) => {
   const query = new URLSearchParams(filters).toString()
   return apiRequest(`/listings${query ? `?${query}` : ''}`)
 }
+
+// one listing with owner { name, phone }
+export const getListingById = async (id) => {
+  return apiRequest(`/listings/${id}`)
+}
