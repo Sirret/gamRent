@@ -35,6 +35,30 @@ You (phone or laptop)  →  Website  →  Server  →  Database
 - **Server:** does the work behind the scenes (Node + Express)
 - **Database:** keeps users, places and messages (MongoDB)
 
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) installed and the `.env` settings file from Sirre (it holds the passwords, so it is not on GitHub).
+
+1. Put the `.env` file inside the `backend` folder.
+2. Copy `frontend/.env.example` to a new file called `frontend/.env`.
+3. In a terminal, from the main `gamrent` folder, install everything once:
+
+   ```
+   npm run install-all
+   ```
+
+4. Start the website and the server together:
+
+   ```
+   npm start
+   ```
+
+5. Open http://localhost:5173 in your browser.
+
+Lines starting with `[backend]` come from the server and lines starting with `[frontend]` come from the website. Press **Ctrl + C** to stop both.
+
+Run these from the main `gamrent` folder, not inside `backend` or `frontend`. If you see "Could not read package.json", you are in the wrong folder.
+
 ## Team
 
 Sirre and Omar, Internet and Web Programming II.
