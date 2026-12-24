@@ -1,8 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MapContainer, TileLayer, Marker, ZoomControl, useMap, useMapEvents } from 'react-leaflet'
 import { getListings } from '../services/listingService'
-import { TILE_URL, ATTRIBUTION, MAP_CENTER, MAP_ZOOM, priceIcon } from '../utils/map'
+import {
+  TILE_URL,
+  ATTRIBUTION,
+  MAP_CENTER,
+  MAP_ZOOM,
+  LISTING_ZOOM,
+  FIT_PADDING,
+  priceIcon,
+  groupIcon,
+  groupPlaces,
+  groupCentre,
+  placeBounds,
+} from '../utils/map'
 import { formatDalasi, photoUrl } from '../utils/format'
 import areas from '../utils/areas'
 import Field from '../components/Field'
@@ -27,6 +39,71 @@ const priceOptions = (
 // round floating dropdown on top of the map (phone)
 const floatingSelect = 'min-h-touch rounded-full bg-surface px-4 font-bold shadow-pin'
 
+// card floating over the map (selected place or a group of places)
+const floatingCard =
+  'absolute inset-x-3 bottom-8 z-1000 overflow-hidden rounded-lg bg-surface shadow-float motion-safe:animate-fade-in lg:inset-x-auto lg:right-6 lg:bottom-6 lg:w-map-card'
+
+// zooms the map to show every place in the list, again whenever the filters change it
+function FitToPlaces({ places }) {
+  const map = useMap()
+  useEffect(() => {
+    if (places.length > 0) map.fitBounds(placeBounds(places), { padding: FIT_PADDING, maxZoom: LISTING_ZOOM })
+  }, [map, places])
+  return null
+}
+
+// price pills; places too close to show apart become one group pill
+function PlaceMarkers({ places, selectedId, onSelect, onGroup }) {
+  const map = useMap()
+  const [zoom, setZoom] = useState(map.getZoom())
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+
+  // the selected place always keeps its own pill
+  const selected = places.find((place) => place._id === selectedId)
+  const groups = groupPlaces(map, places.filter((place) => place._id !== selectedId), zoom)
+
+  // zoom in until the group splits; places on the same spot never split so list them instead
+  const openGroup = (group) => {
+    const bounds = placeBounds(group)
+    const sameSpot = bounds.getNorthEast().equals(bounds.getSouthWest())
+    if (sameSpot || zoom >= map.getMaxZoom()) {
+      onGroup(group)
+      return
+    }
+    const splitZoom = Math.min(Math.max(map.getBoundsZoom(bounds) - 2, zoom + 1), map.getMaxZoom())
+    map.flyTo(groupCentre(group), splitZoom)
+  }
+
+  return (
+    <>
+      {groups.map(({ places: group }) =>
+        group.length === 1 ? (
+          <Marker
+            key={group[0]._id}
+            position={[group[0].location.lat, group[0].location.lng]}
+            icon={priceIcon(group[0].pricePerMonth, false)}
+            eventHandlers={{ click: () => onSelect(group[0]._id) }}
+          />
+        ) : (
+          <Marker
+            key={group.map((place) => place._id).join()}
+            position={groupCentre(group)}
+            icon={groupIcon(group.length)}
+            eventHandlers={{ click: () => openGroup(group) }}
+          />
+        )
+      )}
+      {selected && (
+        <Marker
+          position={[selected.location.lat, selected.location.lng]}
+          icon={priceIcon(selected.pricePerMonth, true)}
+          zIndexOffset={1000}
+        />
+      )}
+    </>
+  )
+}
+
 // moves the map to the selected place
 function PanTo({ lat, lng }) {
   const map = useMap()
@@ -49,6 +126,7 @@ function MapPage() {
   const [area, setArea] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
   const [selectedId, setSelectedId] = useState(null)
+  const [groupIds, setGroupIds] = useState([])
 
   useEffect(() => {
     getListings({ limit: 50 })
@@ -57,10 +135,23 @@ function MapPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  const shown = listings.filter(
-    (listing) => (!area || listing.area === area) && (!maxPrice || listing.pricePerMonth <= Number(maxPrice))
+  // memo so the map only re-fits when the filters change the list
+  const shown = useMemo(
+    () =>
+      listings.filter(
+        (listing) => (!area || listing.area === area) && (!maxPrice || listing.pricePerMonth <= Number(maxPrice))
+      ),
+    [listings, area, maxPrice]
   )
   const selected = shown.find((listing) => listing._id === selectedId)
+  const group = selected ? [] : shown.filter((listing) => groupIds.includes(listing._id))
+
+  const selectPlace = (id) => {
+    setSelectedId(id)
+    setGroupIds([])
+  }
+
+  const closeCards = () => selectPlace(null)
 
   const clearFilters = () => {
     setArea('')
@@ -99,7 +190,7 @@ function MapPage() {
                 <button
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => setSelectedId(listing._id)}
+                  onClick={() => selectPlace(listing._id)}
                   className={`flex w-full gap-3 border-t border-line px-6 py-3 text-left transition-press hover:bg-sand-2 ${isSelected ? 'bg-sand-2' : ''}`}
                 >
                   {photo ? (
@@ -125,16 +216,14 @@ function MapPage() {
         <MapContainer center={MAP_CENTER} zoom={MAP_ZOOM} zoomControl={false} className="size-full">
           <TileLayer url={TILE_URL} attribution={ATTRIBUTION} />
           <ZoomControl position="topright" />
-          <MapClick onClick={() => setSelectedId(null)} />
-          {shown.map((listing) => (
-            <Marker
-              key={listing._id}
-              position={[listing.location.lat, listing.location.lng]}
-              icon={priceIcon(listing.pricePerMonth, listing._id === selectedId)}
-              zIndexOffset={listing._id === selectedId ? 1000 : 0}
-              eventHandlers={{ click: () => setSelectedId(listing._id) }}
-            />
-          ))}
+          <MapClick onClick={closeCards} />
+          <FitToPlaces places={shown} />
+          <PlaceMarkers
+            places={shown}
+            selectedId={selectedId}
+            onSelect={selectPlace}
+            onGroup={(places) => setGroupIds(places.map((place) => place._id))}
+          />
           {selected && <PanTo lat={selected.location.lat} lng={selected.location.lng} />}
         </MapContainer>
 
@@ -164,7 +253,7 @@ function MapPage() {
         )}
 
         {selected && (
-          <div className="absolute inset-x-3 bottom-8 z-1000 flex overflow-hidden rounded-lg bg-surface shadow-float motion-safe:animate-fade-in lg:inset-x-auto lg:right-6 lg:bottom-6 lg:w-map-card lg:flex-col">
+          <div className={`${floatingCard} flex lg:flex-col`}>
             {selected.photos && selected.photos[0] ? (
               <img
                 src={photoUrl(selected.photos[0].url)}
@@ -180,7 +269,7 @@ function MapPage() {
                 <button
                   type="button"
                   aria-label="Close"
-                  onClick={() => setSelectedId(null)}
+                  onClick={closeCards}
                   className="inline-flex size-touch shrink-0 items-center justify-center rounded-sm text-muted transition-press hover:text-ink"
                 >
                   <Icon name="close" />
@@ -196,6 +285,36 @@ function MapPage() {
               </div>
               <Link to={`/listings/${selected._id}`} className="text-link lg:hidden">View place</Link>
             </div>
+          </div>
+        )}
+
+        {group.length > 1 && (
+          <div className={`${floatingCard} flex flex-col`}>
+            <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-4">
+              <p className="font-bold">{group.length} places here</p>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={closeCards}
+                className="inline-flex size-touch shrink-0 items-center justify-center rounded-sm text-muted transition-press hover:text-ink"
+              >
+                <Icon name="close" />
+              </button>
+            </div>
+            <ul>
+              {group.map((listing) => (
+                <li key={listing._id}>
+                  <button
+                    type="button"
+                    onClick={() => selectPlace(listing._id)}
+                    className="flex w-full flex-col gap-1 border-t border-line px-4 py-3 text-left transition-press hover:bg-sand-2"
+                  >
+                    <span className="line-clamp-1 font-bold">{listing.title}</span>
+                    <span className="font-bold text-clay">{formatDalasi(listing.pricePerMonth)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>

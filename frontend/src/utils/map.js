@@ -25,12 +25,44 @@ export const pinIcon = L.divIcon({
   </svg>`,
 })
 
-// price pill for the map page; selected is ink
-export const priceIcon = (price, selected) =>
+// leaflet works in pixels: room one price pill takes up, and the gap kept round the edges when fitting places
+const PILL_SPACE = { x: 84, y: 40 }
+export const FIT_PADDING = [48, 48]
+
+// pill shared by price and group markers on the map page
+const pillIcon = (text, colours) =>
   L.divIcon({
     className: '',
     iconSize: null,
-    html: `<span class="inline-block -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border-2 px-3 py-2 text-sm font-bold shadow-pin ${
-      selected ? 'border-ink bg-ink text-paper' : 'border-clay bg-surface text-ink'
-    }">${formatDalasi(price)}</span>`,
+    html: `<span class="inline-block -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border-2 px-3 py-2 text-sm font-bold shadow-pin ${colours}">${text}</span>`,
   })
+
+// price pill; selected is ink
+export const priceIcon = (price, selected) =>
+  pillIcon(formatDalasi(price), selected ? 'border-ink bg-ink text-paper' : 'border-clay bg-surface text-ink')
+
+// pill standing in for places too close together to show apart
+export const groupIcon = (count) => pillIcon(`${count} places`, 'border-clay bg-clay text-paper')
+
+// puts places whose pills would overlap at this zoom into one group
+export const groupPlaces = (map, places, zoom) => {
+  const groups = []
+  places.forEach((place) => {
+    const point = map.project([place.location.lat, place.location.lng], zoom)
+    const near = groups.find(
+      (group) => Math.abs(group.point.x - point.x) < PILL_SPACE.x && Math.abs(group.point.y - point.y) < PILL_SPACE.y
+    )
+    if (near) near.places.push(place)
+    else groups.push({ point, places: [place] })
+  })
+  return groups
+}
+
+// the middle of a group of places, where its pill sits
+export const groupCentre = (places) => [
+  places.reduce((sum, place) => sum + place.location.lat, 0) / places.length,
+  places.reduce((sum, place) => sum + place.location.lng, 0) / places.length,
+]
+
+// the box around a set of places
+export const placeBounds = (places) => L.latLngBounds(places.map((place) => [place.location.lat, place.location.lng]))
