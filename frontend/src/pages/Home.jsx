@@ -43,7 +43,7 @@ function Home() {
 
   return (
     <>
-      <section className="page-container grid gap-12 py-12 lg:grid-cols-hero lg:py-16">
+      <section className="page-container grid grid-cols-1 gap-12 py-12 lg:grid-cols-hero lg:py-16">
         <div className="flex flex-col gap-6">
           <h1 className="heading-hero lg:max-w-hero-title">Find a room or flat to rent in The Gambia</h1>
           <p className="lead">

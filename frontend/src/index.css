@@ -199,11 +199,11 @@
 
 /* two-column layouts */
 @utility grid-cols-hero {
-  grid-template-columns: 1fr var(--spacing-hero-aside);
+  grid-template-columns: minmax(0, 1fr) var(--spacing-hero-aside);
 }
 
 @utility grid-cols-detail {
-  grid-template-columns: 1fr var(--spacing-detail-aside);
+  grid-template-columns: minmax(0, 1fr) var(--spacing-detail-aside);
 }
 
 @utility grid-rows-gallery {

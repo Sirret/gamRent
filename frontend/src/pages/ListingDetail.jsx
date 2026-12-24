@@ -81,7 +81,7 @@ function ListingDetail() {
       {backLink}
       <Gallery photos={listing.photos || []} title={listing.title} />
 
-      <div className="grid gap-12 lg:grid-cols-detail">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-detail">
         <div className="flex min-w-0 flex-col gap-10">
           <div className="flex flex-col gap-3">
             <p className="eyebrow">{[listing.area, listing.address].filter(Boolean).join(' · ')}</p>
