@@ -10,6 +10,8 @@ import Register from './pages/Register'
 import NotFound from './pages/NotFound'
 import ListingForm from './pages/ListingForm'
 import Dashboard from './pages/Dashboard'
+import MyInquiries from './pages/MyInquiries'
+import InquiryDetail from './pages/InquiryDetail'
 
 function App() {
   return (
@@ -22,6 +24,8 @@ function App() {
         <Route path="/listings/:id/edit" element={<RequireAuth roles={['landlord']}><ListingForm key="edit" /></RequireAuth>} />
         <Route path="/map" element={<MapPage />} />
         <Route path="/dashboard" element={<RequireAuth roles={['landlord']}><Dashboard /></RequireAuth>} />
+        <Route path="/my-inquiries" element={<RequireAuth roles={['renter']}><MyInquiries /></RequireAuth>} />
+        <Route path="/inquiries/:id" element={<RequireAuth roles={['renter', 'landlord']}><InquiryDetail /></RequireAuth>} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="*" element={<NotFound />} />

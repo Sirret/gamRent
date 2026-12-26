@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getListingById } from '../services/listingService'
-import { formatDalasi, bedroomsLabel, bathroomsLabel } from '../utils/format'
+import { formatDalasi, formatDate, bedroomsLabel, bathroomsLabel } from '../utils/format'
 import Gallery from '../components/Gallery'
 import MiniMap from '../components/MiniMap'
 import Status from '../components/Status'
@@ -75,7 +75,7 @@ function ListingDetail() {
     { label: 'Bedrooms', value: bedroomsLabel(listing.bedrooms) },
     { label: 'Bathrooms', value: bathroomsLabel(listing.bathrooms) },
     { label: 'Furnished', value: listing.furnished ? 'Yes' : 'No' },
-    { label: 'Listed', value: new Date(listing.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) },
+    { label: 'Listed', value: formatDate(listing.createdAt) },
   ]
 
   return (

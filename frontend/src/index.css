@@ -179,6 +179,15 @@
   background-color: var(--color-surface);
 }
 
+/* red text button for deleting */
+@utility text-link-danger {
+  font-weight: 700;
+  color: var(--color-danger);
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 /* rounded sand chip, e.g. area chips and active filters */
 @utility chip {
   display: inline-flex;

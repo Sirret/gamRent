@@ -10,6 +10,9 @@ export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'
 export const bedroomsLabel = (count) => (count === 0 ? 'Studio' : plural(count, 'bedroom'))
 export const bathroomsLabel = (count) => (count === 0 ? 'Shared bathroom' : plural(count, 'bathroom'))
 
+// date from the api -> "14 Dec"
+export const formatDate = (date) => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+
 // "Fatou Jallow" -> "FJ"
 export const initials = (name) =>
   name.split(' ').filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join('')

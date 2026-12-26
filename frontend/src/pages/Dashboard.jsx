@@ -18,7 +18,7 @@ function ListingActions({ listing, busy, onToggle, onDelete }) {
       <button type="button" disabled={busy} onClick={() => onToggle(listing)} className="text-link disabled:text-faint">
         {listing.status === 'available' ? 'Mark taken' : 'Mark available'}
       </button>
-      <button type="button" onClick={() => onDelete(listing)} className="font-bold text-danger hover:underline">
+      <button type="button" onClick={() => onDelete(listing)} className="text-link-danger">
         Delete
       </button>
     </div>
