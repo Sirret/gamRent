@@ -39,7 +39,9 @@ const list = async (query) => {
     if (minPrice) filter.pricePerMonth.$gte = Number(minPrice);
     if (maxPrice) filter.pricePerMonth.$lte = Number(maxPrice);
   }
-  if (bedrooms) filter.bedrooms = { $gte: Number(bedrooms) };
+  // 0 means a studio so it is an exact match, any other number means that many or more
+  if (bedrooms === '0') filter.bedrooms = 0;
+  else if (bedrooms) filter.bedrooms = { $gte: Number(bedrooms) };
 
   const items = await Listing.find(filter)
     .sort({ createdAt: -1 })
