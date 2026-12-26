@@ -1,12 +1,16 @@
 import inquiryStatuses from '../utils/inquiryStatuses'
 import Field from './Field'
 
-// the landlord's status dropdown; New shows while it is new but can't be chosen again
+// a landlord can only answer an inquiry, so the choices are Replied and Closed
+const answers = inquiryStatuses.filter((item) => item.value !== 'new')
+
+// the landlord's status dropdown; a new inquiry shows a placeholder that can't be picked
 function InquiryStatusSelect({ status, disabled, onChange }) {
   return (
-    <Field label="Status" as="select" value={status} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
-      {inquiryStatuses.map((item) => (
-        <option key={item.value} value={item.value} disabled={item.value === 'new'}>{item.label}</option>
+    <Field label="Status" as="select" value={status === 'new' ? '' : status} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
+      {status === 'new' && <option value="" disabled hidden>Not answered yet</option>}
+      {answers.map((item) => (
+        <option key={item.value} value={item.value}>{item.label}</option>
       ))}
     </Field>
   )
