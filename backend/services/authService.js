@@ -10,9 +10,9 @@ const makeError = (statusCode, message) => {
   return error;
 };
 
-// token has no expiry so testing is easier
+// each login token works for 14 days, then the user logs in again
 const makeToken = (user) => {
-  return jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET);
+  return jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '14d' });
 };
 
 // user details without the password
