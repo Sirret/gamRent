@@ -45,6 +45,8 @@ export const priceIcon = (price, selected) =>
 export const groupIcon = (count) => pillIcon(`${count} places`, 'border-clay bg-clay text-paper')
 
 // puts places whose pills would overlap at this zoom into one group
+// each group is anchored on its first place, and a new group only starts a pill's width away from every anchor,
+// so pills drawn on the anchors never overlap
 export const groupPlaces = (map, places, zoom) => {
   const groups = []
   places.forEach((place) => {
@@ -58,7 +60,7 @@ export const groupPlaces = (map, places, zoom) => {
   return groups
 }
 
-// the middle of a group of places, where its pill sits
+// the middle of a group of places, where the map zooms to when it is opened
 export const groupCentre = (places) => [
   places.reduce((sum, place) => sum + place.location.lat, 0) / places.length,
   places.reduce((sum, place) => sum + place.location.lng, 0) / places.length,

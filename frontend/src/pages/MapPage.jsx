@@ -87,7 +87,7 @@ function PlaceMarkers({ places, selectedId, onSelect, onGroup }) {
         ) : (
           <Marker
             key={group.map((place) => place._id).join()}
-            position={groupCentre(group)}
+            position={[group[0].location.lat, group[0].location.lng]}
             icon={groupIcon(group.length)}
             eventHandlers={{ click: () => openGroup(group) }}
           />
