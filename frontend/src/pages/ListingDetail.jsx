@@ -10,6 +10,7 @@ import Avatar from '../components/Avatar'
 import Button from '../components/Button'
 import Alert from '../components/Alert'
 import Icon from '../components/Icon'
+import AskForm from '../components/AskForm'
 
 function ListingDetail() {
   const { id } = useParams()
@@ -68,6 +69,7 @@ function ListingDetail() {
   const owner = listing.owner || {}
   const isOwner = user && owner._id === user._id
   const isTaken = listing.status === 'taken'
+  const canAsk = !isTaken && user && user.role === 'renter'
 
   const facts = [
     { label: 'Bedrooms', value: bedroomsLabel(listing.bedrooms) },
@@ -125,8 +127,23 @@ function ListingDetail() {
             </div>
           </div>
 
-          {owner.phone && (
-            <Button variant="secondary" href={`tel:${owner.phone}`}>Call {owner.phone}</Button>
+          {/* phone: Send inquiry sits beside Call and jumps down to the form */}
+          {(owner.phone || canAsk) && (
+            <div className="flex gap-3">
+              {owner.phone && (
+                <Button variant="secondary" href={`tel:${owner.phone}`} className="flex-1">
+                  {canAsk ? (
+                    <>
+                      <span className="lg:hidden">Call</span>
+                      <span className="hidden lg:inline">Call {owner.phone}</span>
+                    </>
+                  ) : (
+                    `Call ${owner.phone}`
+                  )}
+                </Button>
+              )}
+              {canAsk && <Button href="#ask" className="flex-1 lg:hidden">Send inquiry</Button>}
+            </div>
           )}
 
           {isTaken && <Alert kind="info" title="This place is taken" />}
@@ -137,6 +154,8 @@ function ListingDetail() {
               <Button variant="quiet" to="/register" state={{ from: location.pathname }}>Register</Button>
             </Alert>
           )}
+
+          {canAsk && <AskForm listingId={listing._id} landlordName={owner.name} />}
 
           {isOwner && (
             <Button variant="secondary" to={`/listings/${listing._id}/edit`}>Edit listing</Button>
