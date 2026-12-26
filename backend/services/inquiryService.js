@@ -94,8 +94,9 @@ const update = async (id, body, user) => {
     }
     inquiry.message = body.message;
   } else if (isLandlord(inquiry, user)) {
-    if (body.status === undefined) {
-      throw makeError(400, 'Status is required');
+    // a landlord can only answer an inquiry, not set it back to new
+    if (body.status !== 'replied' && body.status !== 'closed') {
+      throw makeError(400, 'Status must be replied or closed');
     }
     inquiry.status = body.status;
   } else {
