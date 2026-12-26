@@ -228,8 +228,9 @@
 
 /* tables on the dashboard and admin pages */
 @layer components {
+  /* relative keeps hidden header labels inside the table's scroll box on phones */
   .data-table {
-    @apply w-full text-sm;
+    @apply relative w-full text-sm;
   }
   .data-table th {
     @apply eyebrow border-b border-line py-3 pr-4 text-left;
