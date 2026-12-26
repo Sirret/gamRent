@@ -172,6 +172,13 @@
   }
 }
 
+/* white box with a rounded border: forms, side panels, cards */
+@utility panel {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-line-strong);
+  background-color: var(--color-surface);
+}
+
 /* rounded sand chip, e.g. area chips and active filters */
 @utility chip {
   display: inline-flex;

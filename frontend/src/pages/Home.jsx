@@ -52,7 +52,7 @@ function Home() {
 
           <form
             onSubmit={handleSearch}
-            className="flex flex-col gap-4 rounded-lg border border-line-strong bg-surface p-4 lg:flex-row lg:items-end"
+            className="flex flex-col gap-4 panel p-4 lg:flex-row lg:items-end"
           >
             <div className="lg:flex-1">
               <Field label="Search" type="search" value={q} onChange={(e) => setQ(e.target.value)} />

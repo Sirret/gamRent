@@ -63,7 +63,7 @@ function FilterBar() {
       <form
         id="filters"
         onSubmit={handleSubmit}
-        className={`${open ? 'flex' : 'hidden'} flex-col gap-6 rounded-lg border border-line-strong bg-surface p-6 md:flex`}
+        className={`${open ? 'flex' : 'hidden'} flex-col gap-6 panel p-6 md:flex`}
       >
         <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
           <div className="md:col-span-3 lg:col-span-2">

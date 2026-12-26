@@ -110,7 +110,7 @@ function ListingDetail() {
           </section>
         </div>
 
-        <aside className="flex flex-col gap-6 self-start rounded-lg border border-line-strong bg-surface p-6 lg:sticky lg:top-6">
+        <aside className="flex flex-col gap-6 self-start panel p-6 lg:sticky lg:top-6">
           <div className="flex flex-col gap-2">
             <p>
               <span className="heading-page text-clay">{formatDalasi(listing.pricePerMonth)}</span>
