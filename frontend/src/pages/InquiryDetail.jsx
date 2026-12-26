@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getInquiryById, updateInquiry, deleteInquiry } from '../services/inquiryService'
 import { formatDalasi, formatDate } from '../utils/format'
-import inquiryStatuses from '../utils/inquiryStatuses'
 import Avatar from '../components/Avatar'
 import Button from '../components/Button'
 import Field from '../components/Field'
@@ -11,6 +10,7 @@ import Alert from '../components/Alert'
 import Loading from '../components/Loading'
 import Icon from '../components/Icon'
 import InquiryStatus from '../components/InquiryStatus'
+import InquiryStatusSelect from '../components/InquiryStatusSelect'
 import ConfirmDialog from '../components/ConfirmDialog'
 
 // one inquiry: the renter can edit it while it is new and delete it, the landlord sets the status
@@ -168,11 +168,7 @@ function InquiryDetail() {
 
           {!isRenter && (
             <div className="border-t border-line pt-6">
-              <Field label="Status" as="select" value={inquiry.status} disabled={saving} onChange={(e) => save({ status: e.target.value })}>
-                {inquiryStatuses.map((item) => (
-                  <option key={item.value} value={item.value}>{item.label}</option>
-                ))}
-              </Field>
+              <InquiryStatusSelect status={inquiry.status} disabled={saving} onChange={(status) => save({ status })} />
             </div>
           )}
 

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { getMyListings, updateListing, deleteListing } from '../services/listingService'
 import { getReceivedInquiries, updateInquiry } from '../services/inquiryService'
 import { formatDalasi, formatDate, photoUrl } from '../utils/format'
-import inquiryStatuses from '../utils/inquiryStatuses'
 import Button from '../components/Button'
 import Alert from '../components/Alert'
 import Loading from '../components/Loading'
@@ -11,7 +10,7 @@ import EmptyState from '../components/EmptyState'
 import ListingCard from '../components/ListingCard'
 import Status from '../components/Status'
 import ConfirmDialog from '../components/ConfirmDialog'
-import Field from '../components/Field'
+import InquiryStatusSelect from '../components/InquiryStatusSelect'
 import ExpandableText from '../components/ExpandableText'
 
 // Edit, Mark taken/available and Delete, used by the table and the phone cards
@@ -49,11 +48,7 @@ function InquiryItem({ inquiry, busy, onStatus }) {
         <Link to={`/inquiries/${inquiry._id}`} className="text-link self-start text-sm">Open</Link>
       </div>
       <div className="shrink-0">
-        <Field label="Status" as="select" value={inquiry.status} disabled={busy} onChange={(e) => onStatus(inquiry, e.target.value)}>
-          {inquiryStatuses.map((item) => (
-            <option key={item.value} value={item.value}>{item.label}</option>
-          ))}
-        </Field>
+        <InquiryStatusSelect status={inquiry.status} disabled={busy} onChange={(status) => onStatus(inquiry, status)} />
       </div>
     </li>
   )
