@@ -29,15 +29,33 @@ const sendToCloudinary = (file) => {
   });
 };
 
+// turns multer errors into a readable message
+const uploadMessage = (error) => {
+  if (error.code === 'LIMIT_FILE_SIZE') return 'Each photo must be 5 MB or less';
+  if (error.code === 'LIMIT_FILE_COUNT') return 'Up to 6 photos only';
+  // multer also uses this code when there are more than 6 photos in the photos field
+  if (error.code === 'LIMIT_UNEXPECTED_FILE') return error.field === 'photos' ? 'Up to 6 photos only' : 'Photos must be sent as "photos"';
+  return error.message;
+};
+
 const upload = [
-  multerUpload.array('photos', 6),
+  // read the photos from the form, bad files get a 400 with a message
+  (req, res, next) => {
+    multerUpload.array('photos', 6)(req, res, (error) => {
+      if (error) {
+        return res.status(400).json({ message: uploadMessage(error) });
+      }
+      next();
+    });
+  },
+  // send each photo to cloudinary
   async (req, res, next) => {
     try {
       const files = req.files || [];
       req.photos = await Promise.all(files.map(sendToCloudinary));
       next();
     } catch (error) {
-      next(error);
+      res.status(500).json({ message: 'Photo upload failed, please try again' });
     }
   },
 ];
