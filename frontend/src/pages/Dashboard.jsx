@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getMyListings, updateListing, deleteListing } from '../services/listingService'
-import { formatDalasi, photoUrl } from '../utils/format'
+import { getReceivedInquiries, updateInquiry } from '../services/inquiryService'
+import { formatDalasi, formatDate, photoUrl } from '../utils/format'
+import inquiryStatuses from '../utils/inquiryStatuses'
 import Button from '../components/Button'
 import Alert from '../components/Alert'
 import Loading from '../components/Loading'
@@ -9,6 +11,8 @@ import EmptyState from '../components/EmptyState'
 import ListingCard from '../components/ListingCard'
 import Status from '../components/Status'
 import ConfirmDialog from '../components/ConfirmDialog'
+import Field from '../components/Field'
+import ExpandableText from '../components/ExpandableText'
 
 // Edit, Mark taken/available and Delete, used by the table and the phone cards
 function ListingActions({ listing, busy, onToggle, onDelete }) {
@@ -25,6 +29,36 @@ function ListingActions({ listing, busy, onToggle, onDelete }) {
   )
 }
 
+// one inquiry from a renter, with its status select
+function InquiryItem({ inquiry, busy, onStatus }) {
+  const renter = inquiry.renter || {}
+  const listing = inquiry.listing || {}
+
+  return (
+    <li className="panel flex flex-col gap-4 p-6 md:flex-row md:items-start md:justify-between md:gap-8">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p className="font-bold">{renter.name}</p>
+          {renter.phone && <a href={`tel:${renter.phone}`} className="text-link">{renter.phone}</a>}
+          <p className="text-sm text-muted">{formatDate(inquiry.createdAt)}</p>
+        </div>
+        <p className="text-sm text-muted">
+          About <Link to={`/listings/${listing._id}`} className="font-bold text-ink hover:underline">{listing.title}</Link>
+        </p>
+        <ExpandableText text={inquiry.message} />
+        <Link to={`/inquiries/${inquiry._id}`} className="text-link self-start text-sm">Open</Link>
+      </div>
+      <div className="shrink-0">
+        <Field label="Status" as="select" value={inquiry.status} disabled={busy} onChange={(e) => onStatus(inquiry, e.target.value)}>
+          {inquiryStatuses.map((item) => (
+            <option key={item.value} value={item.value}>{item.label}</option>
+          ))}
+        </Field>
+      </div>
+    </li>
+  )
+}
+
 function Dashboard() {
   const [listings, setListings] = useState([])
   const [loading, setLoading] = useState(true)
@@ -33,13 +67,33 @@ function Dashboard() {
   const [busyId, setBusyId] = useState(null)
   const [toDelete, setToDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const [inquiries, setInquiries] = useState([])
+  const [inquiriesLoading, setInquiriesLoading] = useState(true)
+  const [busyInquiryId, setBusyInquiryId] = useState(null)
 
   useEffect(() => {
     getMyListings()
       .then((data) => setListings(data.items))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
+    getReceivedInquiries()
+      .then((data) => setInquiries(data.items))
+      .catch((err) => setError(err.message))
+      .finally(() => setInquiriesLoading(false))
   }, [])
+
+  // the patch answer has no names filled in, so only take the status from it
+  const changeInquiryStatus = async (inquiry, status) => {
+    setBusyInquiryId(inquiry._id)
+    setError('')
+    try {
+      const saved = await updateInquiry(inquiry._id, { status })
+      setInquiries(inquiries.map((item) => (item._id === saved._id ? { ...item, status: saved.status } : item)))
+    } catch (err) {
+      setError(err.message)
+    }
+    setBusyInquiryId(null)
+  }
 
   const toggleStatus = async (listing) => {
     const status = listing.status === 'available' ? 'taken' : 'available'
@@ -59,6 +113,8 @@ function Dashboard() {
     try {
       await deleteListing(toDelete._id)
       setListings(listings.filter((item) => item._id !== toDelete._id))
+      // the listing's inquiries are deleted with it
+      setInquiries(inquiries.filter((item) => item.listing && item.listing._id !== toDelete._id))
       setSuccess('Listing deleted')
     } catch (err) {
       setError(err.message)
@@ -145,6 +201,33 @@ function Dashboard() {
           </ul>
         </>
       )}
+
+      <section className="flex flex-col gap-6 pt-8">
+        <h2 className="heading-section">Inquiries on your places</h2>
+
+        {inquiriesLoading && (
+          <div className="flex justify-center py-16">
+            <Loading />
+          </div>
+        )}
+
+        {!inquiriesLoading && inquiries.length === 0 && (
+          <EmptyState title="No inquiries yet" message="When renters ask about your places, they show up here." />
+        )}
+
+        {inquiries.length > 0 && (
+          <ul className="flex flex-col gap-4">
+            {inquiries.map((inquiry) => (
+              <InquiryItem
+                key={inquiry._id}
+                inquiry={inquiry}
+                busy={busyInquiryId === inquiry._id}
+                onStatus={changeInquiryStatus}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
 
       {toDelete && (
         <ConfirmDialog
