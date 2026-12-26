@@ -9,6 +9,7 @@ const cloudinary = require('./config/cloudinary');
 const authRoutes = require('./routes/authRoutes');
 const listingRoutes = require('./routes/listingRoutes');
 const inquiryRoutes = require('./routes/inquiryRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 // warn about settings missing from .env
 const required = ['MONGO_URI', 'JWT_SECRET', 'CLIENT_URL', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
@@ -30,6 +31,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/listings', listingRoutes);
 app.use('/api/inquiries', inquiryRoutes);
+app.use('/api/admin', adminRoutes);
 
 // check cloudinary on start, the server still runs if it fails
 cloudinary.api
