@@ -20,6 +20,9 @@ const roleButton = {
   landlord: { to: '/listings/new', label: 'List a place' },
 }
 
+// role shown under the name in the phone menu
+const roleLabels = { renter: 'Renter', landlord: 'Landlord', admin: 'Admin' }
+
 const linkClass = ({ isActive }) =>
   `font-bold transition-press hover:text-clay ${isActive ? 'text-clay underline decoration-2 underline-offset-6' : 'text-ink'}`
 
@@ -86,6 +89,16 @@ function Navbar() {
       {menuOpen && (
         <nav id="phone-menu" aria-label="Main" className="border-t border-line md:hidden">
           <div className="page-container flex flex-col py-2">
+            {/* who is logged in, kept apart from the links */}
+            {user && (
+              <div className="mb-2 flex items-center gap-3 border-b border-line py-4">
+                <Avatar name={user.name} size="lg" />
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-bold">{user.name}</span>
+                  <span className="text-sm text-muted">{roleLabels[user.role]}</span>
+                </div>
+              </div>
+            )}
             {links.map((link) => (
               <NavLink key={link.to} to={link.to} onClick={closeMenu} className={(state) => `flex min-h-12 items-center ${linkClass(state)}`}>
                 {link.label}
@@ -96,7 +109,14 @@ function Navbar() {
                 {button.label}
               </Button>
             )}
-            {user && <div className="flex min-h-12 items-center">{userBlock}</div>}
+            {/* log out on its own row at the bottom */}
+            {user && (
+              <div className="mt-2 border-t border-line pt-2">
+                <button type="button" onClick={handleLogout} className="text-link flex min-h-12 w-full items-center">
+                  Log out
+                </button>
+              </div>
+            )}
           </div>
         </nav>
       )}
