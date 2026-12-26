@@ -8,6 +8,9 @@ const connectDB = require('./config/db');
 const cloudinary = require('./config/cloudinary');
 const authRoutes = require('./routes/authRoutes');
 const listingRoutes = require('./routes/listingRoutes');
+const logger = require('./middleware/logger');
+const errorHandler = require('./middleware/errorHandler');
+const AppError = require('./utils/AppError');
 
 // warn about settings missing from .env
 const required = ['MONGO_URI', 'JWT_SECRET', 'CLIENT_URL', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
@@ -21,14 +24,16 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
-
+app.use(logger);
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
 
 app.use('/api/auth', authRoutes);
 app.use('/api/listings', listingRoutes);
-
+// these two must stay after all the routes
+app.use((req, res, next) => next(new AppError(404, 'Route not found')));
+app.use(errorHandler);
 // check cloudinary on start, the server still runs if it fails
 cloudinary.api
   .ping()
