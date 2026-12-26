@@ -26,6 +26,11 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
+// express 5 leaves req.body undefined when nothing is sent, so start with an empty object
+app.use((req, res, next) => {
+  req.body = req.body || {};
+  next();
+});
 app.use(logger);
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
